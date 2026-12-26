@@ -1,0 +1,1 @@
+Open Settings > Pages > Deploy from a branch > main > / (root) > Save. Open the HTTPS URL in Chrome and choose Install app. Back up local records with JSON before changing URLs or clearing browser data. Records are not automatically synced.
