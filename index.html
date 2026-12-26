@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icon-192.svg">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Boutique Hotel - Stores Book</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --card2: #273549; --text: #f8fafc;
+    --muted: #94a3b8; --accent: #10b981; --accent-dark: #059669;
+    --danger: #ef4444; --border: #334155; --wa: #25D366;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
+  header {
+    background: #0b1220; padding: 14px 16px; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  header h1 { font-size: 16px; font-weight: 700; }
+  header .sub { font-size: 11px; color: var(--accent); margin-top: 2px; }
+  .header-right { display: flex; align-items: center; gap: 6px; }
+  .badge { font-size: 10px; padding: 4px 8px; border-radius: 999px; background: rgba(16,185,129,0.15); color: var(--accent); border: 1px solid rgba(16,185,129,0.3); white-space: nowrap; }
+  .btn-install { background: var(--accent); color: #052e16; font-size: 11px; padding: 5px 10px; border-radius: 999px; font-weight: 700; display: inline-block; }
+  .container { padding: 14px; max-width: 720px; margin: 0 auto; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .card h2 { font-size: 14px; margin-bottom: 10px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .kpi .label { font-size: 11px; color: var(--muted); }
+  .kpi .val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .kpi.warn .val { color: var(--danger); }
+  .kpi.ok .val { color: var(--accent); }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+  input, select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: #fff; font-size: 14px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  button { border: none; border-radius: 8px; padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn-primary { background: var(--accent); color: #052e16; width: 100%; margin-top: 12px; }
+  .btn-wa { background: var(--wa); color: #052e16; width: 100%; margin-top: 10px; }
+  .btn-sec { background: var(--card2); color: #e2e8f0; border: 1px solid var(--border); }
+  .btn-danger { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); padding: 6px 10px; font-size: 12px; }
+  .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 6px; }
+  .dept-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+  .pill { white-space: nowrap; padding: 6px 12px; border-radius: 999px; font-size: 12px; background: var(--card2); color: var(--muted); border: 1px solid var(--border); cursor: pointer; }
+  .pill.active { background: var(--accent); color: #052e16; font-weight: 700; }
+  .item-row, .hist-item { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .item-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .item-row .title { font-size: 14px; font-weight: 600; }
+  .item-row .meta, .hist-item .meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .status-tag { font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 999px; display: inline-block; }
+  .status-ok { background: rgba(16,185,129,0.18); color: var(--accent); }
+  .status-low { background: rgba(239,68,68,0.2); color: #fca5a5; }
+  .bal-box { text-align: right; min-width: 72px; }
+  .bal-box .num { font-size: 18px; font-weight: 700; }
+  .hist-top { display: flex; justify-content: space-between; align-items: center; }
+  .hist-actions { display: flex; gap: 6px; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0b1220; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 2px; z-index: 100; }
+  nav button { background: transparent; color: var(--muted); font-size: 10px; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  nav button.active { color: var(--accent); font-weight: 700; }
+  .preview-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 12px; white-space: pre-wrap; margin-top: 10px; max-height: 220px; overflow-y: auto; }
+  .toast { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #052e16; padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; z-index: 999; display: none; }
+  .footer-note { text-align: center; font-size: 11px; color: var(--muted); margin-top: 16px; }
+  body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  header { padding-top: calc(14px + env(safe-area-inset-top)); }
+  nav { padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+  input, select { font-size: 16px; min-width: 0; }
+  .row2 > div { min-width: 0; }
+  .btn-install { min-height: 36px; }
+  @media(max-width:360px) { header h1 { font-size: 13px; } .container { padding: 10px; } .card { padding: 10px; } .header-right { flex-wrap: wrap; justify-content: flex-end; } }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Boutique Hotel - Stores Book</h1><div class="sub">Mobile Stores Book • Offline Edition</div></div>
+  <div class="header-right">
+    <button class="btn-install" id="installBtn" onclick="installPWA()">Install</button>
+    <span class="badge" id="saveModeBadge">Checking…</span>
+  </div>
+</header>
+<div id="toast" class="toast">Saved!</div>
+<div class="container">
+  <div id="tab-dash" class="section active">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="label">Total Unique Items</div><div class="val" id="kpi-items">0</div></div>
+      <div class="kpi warn"><div class="label">Low Stock Items</div><div class="val" id="kpi-low">0</div></div>
+      <div class="kpi ok"><div class="label">Total Qty In</div><div class="val" id="kpi-in">0</div></div>
+      <div class="kpi"><div class="label">Total Qty Out</div><div class="val" id="kpi-out">0</div></div>
+    </div>
+    <div class="card"><h2>Department Summary</h2><table><thead><tr><th>Department</th><th>Items</th><th>In</th><th>Out</th><th>Bal</th></tr></thead><tbody id="dept-summary-body"></tbody></table></div>
+    <div class="card"><h2>Low Stock Alerts</h2><div id="low-stock-list"></div></div>
+    <div class="card">
+      <h2>Backup &amp; Restore Data</h2>
+      <div class="row2">
+        <button class="btn-sec" onclick="exportBackup()">Download JSON</button>
+        <button class="btn-sec" onclick="document.getElementById('importFile').click()">Restore JSON</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+      <div class="row2" style="margin-top:8px;">
+        <button class="btn-sec" onclick="exportCSV()">Export CSV</button>
+        <button class="btn-danger" onclick="clearAllData()">Reset Data</button>
+      </div>
+    </div>
+  </div>
+  <div id="tab-stock" class="section">
+    <div class="card">
+      <h2>Add Item</h2>
+      <div class="row2">
+        <div><label>Item Name *</label><input type="text" id="itm-name"></div>
+        <div><label>Department *</label><select id="itm-dept"><option>Housekeeping</option><option>Maintenance</option><option>Garden</option><option>Security Unit</option></select></div>
+      </div>
+      <div class="row2">
+        <div><label>Unit</label><input type="text" id="itm-unit" value="Pcs"></div>
+        <div><label>Opening Stock</label><input type="number" id="itm-open" value="0" min="0"></div>
+      </div>
+      <div class="row2">
+        <div><label>Reorder Level</label><input type="number" id="itm-reorder" value="5" min="0"></div>
+        <div style="display:flex;align-items:flex-end;"><button class="btn-primary" style="margin-top:0;" onclick="addItem()">+ Save Item</button></div>
+      </div>
+    </div>
+    <div class="dept-pills" id="stock-dept-pills">
+      <div class="pill active" onclick="filterStock('ALL', this)">All</div>
+      <div class="pill" onclick="filterStock('Housekeeping', this)">Housekeeping</div>
+      <div class="pill" onclick="filterStock('Maintenance', this)">Maintenance</div>
+      <div class="pill" onclick="filterStock('Garden', this)">Garden</div>
+      <div class="pill" onclick="filterStock('Security Unit', this)">Security Unit</div>
+    </div>
+    <div id="stock-list"></div>
+  </div>
+  <div id="tab-in" class="section">
+    <div class="card">
+      <h2>Record Stock In</h2>
+      <label>Date *</label><input type="date" id="in-date">
+      <label>Department Filter</label><select id="in-dept" onchange="populateItemSelect('in-dept','in-item')"><option value="ALL">All</option><option>Housekeeping</option><option>Maintenance</option><option>Garden</option><option>Security Unit</option></select>
+      <label>Item *</label><select id="in-item"></select>
+      <div class="row2">
+        <div><label>Qty Received *</label><input type="number" id="in-qty" min="1"></div>
+        <div><label>Received By / Supplier</label><input type="text" id="in-person"></div>
+      </div>
+      <label>Remarks</label><input type="text" id="in-note">
+      <button class="btn-primary" onclick="addTransaction('IN')">+ Save Stock In</button>
+    </div>
+  </div>
+  <div id="tab-out" class="section">
+    <div class="card">
+      <h2>Record Stock Out</h2>
+      <label>Date *</label><input type="date" id="out-date">
+      <label>Department Filter</label><select id="out-dept" onchange="populateItemSelect('out-dept','out-item')"><option value="ALL">All</option><option>Housekeeping</option><option>Maintenance</option><option>Garden</option><option>Security Unit</option></select>
+      <label>Item *</label><select id="out-item"></select>
+      <div class="row2">
+        <div><label>Qty Issued *</label><input type="number" id="out-qty" min="1"></div>
+        <div><label>Issued To *</label><input type="text" id="out-person"></div>
+      </div>
+      <label>Remarks</label><input type="text" id="out-note">
+      <button class="btn-primary" onclick="addTransaction('OUT')">+ Save Stock Out</button>
+    </div>
+  </div>
+  <div id="tab-hist" class="section">
+    <div class="card">
+      <h2>Share History on WhatsApp</h2>
+      <div class="row2">
+        <div><label>Report</label><select id="wa-type" onchange="updateWAPreview()"><option value="OUT">Stock Out</option><option value="IN">Stock In</option><option value="BOTH">All History</option><option value="STOCK">Current Stock</option></select></div>
+        <div><label>Department</label><select id="wa-dept" onchange="updateWAPreview()"><option value="ALL">All</option><option>Housekeeping</option><option>Maintenance</option><option>Garden</option><option>Security Unit</option></select></div>
+      </div>
+      <div class="row2">
+        <div><label>Period</label><select id="wa-period" onchange="toggleWACustomDate();updateWAPreview();"><option value="ALL">All</option><option value="TODAY">Today</option><option value="WEEK">Last 7 Days</option><option value="MONTH">This Month</option><option value="DATE">Specific Date</option></select></div>
+        <div id="wa-date-wrap" style="display:none;"><label>Date</label><input type="date" id="wa-date" onchange="updateWAPreview()"></div>
+      </div>
+      <div class="preview-box" id="wa-preview"></div>
+      <button class="btn-wa" onclick="sendWA()">Send via WhatsApp</button>
+    </div>
+    <div class="card"><h2>Recent Transactions</h2><div id="hist-list"></div></div>
+  </div>
+  <div class="footer-note">© DTM Technology • yatagama417@gmail.com</div>
+</div>
+<nav>
+  <button class="active" onclick="showTab('dash',this)">📊<span>Dash</span></button>
+  <button onclick="showTab('stock',this)">📦<span>Stock</span></button>
+  <button onclick="showTab('in',this)">⬇️<span>In</span></button>
+  <button onclick="showTab('out',this)">⬆️<span>Out</span></button>
+  <button onclick="showTab('hist',this)">📲<span>History</span></button>
+</nav>
+<script>
+const STORAGE_KEY = 'boutique_hotel_stores_v1';
+const DEPTS = ['Housekeeping', 'Maintenance', 'Garden', 'Security Unit'];
+const FOOTER = `
+
+-----------------------------
+© DTM Technology
+yatagama417@gmail.com`;
+let memoryFallback = null, currentStockFilter = 'ALL', deferredPrompt = null;
+
+const installBtn = document.getElementById('installBtn');
+const statusBadge = document.getElementById('saveModeBadge');
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function refreshInstall() { installBtn.style.display = standalone() ? 'none' : 'inline-block'; }
+refreshInstall();
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  window.addEventListener('load', async () => {
+    try {
+      await navigator.serviceWorker.register('./sw.js');
+      await navigator.serviceWorker.ready;
+      if (statusBadge.textContent !== 'Session Mode') statusBadge.textContent = 'Offline Ready';
+    } catch { if (statusBadge.textContent !== 'Session Mode') statusBadge.textContent = 'Online Mode'; }
+  });
+} else { statusBadge.textContent = 'Browser Mode'; }
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; refreshInstall(); });
+window.addEventListener('appinstalled', () => { deferredPrompt = null; installBtn.style.display = 'none'; });
+async function installPWA() {
+  if (standalone()) return;
+  if (deferredPrompt) {
+    const prompt = deferredPrompt; deferredPrompt = null;
+    await prompt.prompt(); await prompt.userChoice; refreshInstall();
+  } else if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+    alert('Open in Safari, tap Share, then Add to Home Screen.');
+  } else if (!window.isSecureContext || location.protocol === 'file:') {
+    alert('Open the published HTTPS website in Chrome to install this app.');
+  } else { alert('In Chrome, open the three-dot menu and choose Install app or Add to Home screen.'); }
+}
+
+const todayStr = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().split('T')[0]; };
+function defaultData() {
+  const t = todayStr();
+  return {
+    items: [
+      { id:'HK-01', name:'Bath Soap', dept:'Housekeeping', unit:'Pcs', opening:50, reorder:15 },
+      { id:'MT-01', name:'LED Bulbs', dept:'Maintenance', unit:'Pcs', opening:20, reorder:6 },
+      { id:'GD-01', name:'Fertilizer Pack', dept:'Garden', unit:'Packs', opening:8, reorder:3 },
+      { id:'SU-01', name:'Ballpoint Pens', dept:'Security Unit', unit:'Pcs', opening:25, reorder:8 }
+    ],
+    tx: [{ id:Date.now(), type:'OUT', date:t, itemId:'SU-01', qty:3, person:'Security Desk', note:'Duty use' }]
+  };
+}
+function loadDB() {
+  try { const r = localStorage.getItem(STORAGE_KEY); if (r) return JSON.parse(r); const d = defaultData(); localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); return d; }
+  catch { document.getElementById('saveModeBadge').textContent = 'Session Mode'; return memoryFallback || (memoryFallback = defaultData()); }
+}
+let db = loadDB();
+const saveDB = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch { memoryFallback = db; statusBadge.textContent = 'Session Mode'; alert('Device storage is unavailable. Download a JSON backup before closing.'); } };
+const showToast = m => { const e = document.getElementById('toast'); e.textContent = m; e.style.display = 'block'; setTimeout(() => e.style.display = 'none', 1800); };
+function getItemStats(item) {
+  let totalIn = 0, totalOut = 0;
+  for (const t of db.tx) if (t.itemId === item.id) (t.type === 'IN' ? totalIn += +t.qty : totalOut += +t.qty);
+  const balance = (+item.opening || 0) + totalIn - totalOut;
+  return { totalIn, totalOut, balance, isLow: balance <= (+item.reorder || 0) };
+}
+function showTab(name, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAll();
+}
+function addItem() {
+  const name = document.getElementById('itm-name').value.trim();
+  if (!name) return alert('Enter Item Name');
+  const dept = document.getElementById('itm-dept').value;
+  db.items.push({ id: dept.slice(0,2).toUpperCase() + '-' + Math.floor(100+Math.random()*900), name, dept, unit: document.getElementById('itm-unit').value.trim()||'Pcs', opening: +document.getElementById('itm-open').value||0, reorder: +document.getElementById('itm-reorder').value||0 });
+  saveDB(); document.getElementById('itm-name').value = ''; showToast('Item Added!'); renderAll();
+}
+function deleteItem(id) { if (!confirm('Delete item?')) return; db.items = db.items.filter(x => x.id !== id); saveDB(); renderAll(); }
+function populateItemSelect(dId, iId) {
+  const dept = document.getElementById(dId).value, sel = document.getElementById(iId), prev = sel.value;
+  const list = dept === 'ALL' ? db.items : db.items.filter(i => i.dept === dept);
+  sel.innerHTML = list.map(i => `<option value="${i.id}">${i.name} [${i.dept}] — Bal: ${getItemStats(i).balance}</option>`).join('') || '<option value="">No items</option>';
+  if (list.some(i => i.id === prev)) sel.value = prev;
+}
+function addTransaction(type) {
+  const p = type === 'IN' ? 'in' : 'out';
+  const itemId = document.getElementById(p+'-item').value, qty = +document.getElementById(p+'-qty').value||0, person = document.getElementById(p+'-person').value.trim();
+  if (!itemId || qty <= 0) return alert('Select item and quantity');
+  if (type === 'OUT' && !person) return alert('Enter Issued To');
+  db.tx.unshift({ id:Date.now(), type, date:document.getElementById(p+'-date').value||todayStr(), itemId, qty, person:person||'-', note:document.getElementById(p+'-note').value.trim() });
+  saveDB(); document.getElementById(p+'-qty').value=''; document.getElementById(p+'-person').value=''; document.getElementById(p+'-note').value='';
+  showToast('Saved!'); renderAll();
+}
+function deleteTx(id) { if (!confirm('Delete record?')) return; db.tx = db.tx.filter(t => t.id !== id); saveDB(); renderAll(); }
+function filterStock(d, el) { currentStockFilter = d; document.querySelectorAll('.pill').forEach(p => p.classList.remove('active')); el.classList.add('active'); renderStockList(); }
+function renderDashboard() {
+  let inSum=0, outSum=0, low=[]; const m = Object.fromEntries(DEPTS.map(d => [d,{items:0,inQ:0,outQ:0,bal:0}]));
+  db.items.forEach(i => { const s = getItemStats(i); inSum+=s.totalIn; outSum+=s.totalOut; if(s.isLow) low.push({i,s}); m[i.dept].items++; m[i.dept].inQ+=s.totalIn; m[i.dept].outQ+=s.totalOut; m[i.dept].bal+=s.balance; });
+  document.getElementById('kpi-items').textContent = db.items.length;
+  document.getElementById('kpi-low').textContent = low.length;
+  document.getElementById('kpi-in').textContent = inSum;
+  document.getElementById('kpi-out').textContent = outSum;
+  document.getElementById('dept-summary-body').innerHTML = DEPTS.map(d => `<tr><td><b>${d}</b></td><td>${m[d].items}</td><td>${m[d].inQ}</td><td>${m[d].outQ}</td><td><b>${m[d].bal}</b></td></tr>`).join('');
+  document.getElementById('low-stock-list').innerHTML = low.length ? low.map(({i,s}) => `<div class="item-row"><div><div class="title">${i.name}</div><div class="meta">${i.dept}</div></div><div class="bal-box"><div class="num" style="color:var(--danger)">${s.balance}</div></div></div>`).join('') : '<div class="meta">All stocked!</div>';
+}
+function renderStockList() {
+  const list = currentStockFilter === 'ALL' ? db.items : db.items.filter(i => i.dept === currentStockFilter);
+  document.getElementById('stock-list').innerHTML = list.map(i => {
+    const s = getItemStats(i);
+    return `<div class="item-row"><div><div class="title">${i.name}</div><div class="meta">${i.dept} • In:${s.totalIn} Out:${s.totalOut}</div><span class="status-tag ${s.isLow?'status-low':'status-ok'}">${s.isLow?'LOW':'OK'}</span> <button class="btn-danger btn-sm" onclick="deleteItem('${i.id}')">Del</button></div><div class="bal-box"><div class="num">${s.balance}</div><div class="meta">${i.unit}</div></div></div>`;
+  }).join('');
+}
+function renderHistory() {
+  document.getElementById('hist-list').innerHTML = db.tx.slice(0,30).map(t => {
+    const it = db.items.find(x => x.id === t.itemId) || {name:'Unknown',dept:'-',unit:''};
+    return `<div class="hist-item"><div class="hist-top"><b>${t.type} • ${t.date}</b><b>${t.qty} ${it.unit}</b></div><div class="meta">${it.name} (${it.dept}) • ${t.person}</div><div class="hist-actions"><button class="btn-sec btn-sm" onclick="shareSingleTx(${t.id})">WA</button><button class="btn-danger btn-sm" onclick="deleteTx(${t.id})">Del</button></div></div>`;
+  }).join('');
+}
+function toggleWACustomDate() { document.getElementById('wa-date-wrap').style.display = document.getElementById('wa-period').value === 'DATE' ? 'block' : 'none'; }
+function buildWAMessage() {
+  const type=document.getElementById('wa-type').value, dept=document.getElementById('wa-dept').value, period=document.getElementById('wa-period').value, cDate=document.getElementById('wa-date').value||todayStr(), today=todayStr(), month=today.slice(0,7);
+  const w = new Date(); w.setDate(w.getDate()-7); const weekStr = w.toISOString().split('T')[0];
+  if (type==='STOCK') {
+    const items = dept==='ALL'?db.items:db.items.filter(i=>i.dept===dept);
+    return `*Boutique Hotel - Stock*
+` + items.map(i=>`${i.name} (${i.dept}): *${getItemStats(i).balance} ${i.unit}*`).join('\n') + FOOTER;
+  }
+  const rows = db.tx.filter(t=>{ const it=db.items.find(x=>x.id===t.itemId); if(dept!=='ALL'&&(!it||it.dept!==dept))return false; if(type!=='BOTH'&&t.type!==type)return false; if(period==='TODAY'&&t.date!==today)return false; if(period==='WEEK'&&t.date<weekStr)return false; if(period==='MONTH'&&!t.date.startsWith(month))return false; if(period==='DATE'&&t.date!==cDate)return false; return true; });
+  return `*Boutique Hotel - ${type}*
+` + (rows.map(t=>{ const it=db.items.find(x=>x.id===t.itemId)||{name:'Unknown',unit:''}; return `${t.date} | ${it.name} (${t.qty} ${it.unit}) - ${t.person}`; }).join('\n')||'No records') + FOOTER;
+}
+function updateWAPreview() { document.getElementById('wa-preview').textContent = buildWAMessage(); }
+function sendWA() { window.open('https://wa.me/?text=' + encodeURIComponent(buildWAMessage()), '_blank'); }
+function shareSingleTx(id) { const t=db.tx.find(x=>x.id===id); if(!t)return; const it=db.items.find(x=>x.id===t.itemId)||{name:'Unknown',dept:'-',unit:''}; window.open('https://wa.me/?text=' + encodeURIComponent(`*Boutique Hotel*
+${t.type} | ${t.date}
+${it.name} (${t.qty} ${it.unit})
+Person: ${t.person}`+FOOTER), '_blank'); }
+function exportBackup() { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'})); a.download=`Stores_Backup_${todayStr()}.json`; a.click(); }
+function importBackup(e) { const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=ev=>{ try{const p=JSON.parse(ev.target.result); if(Array.isArray(p.items)&&Array.isArray(p.tx)){db=p;saveDB();renderAll();showToast('Restored!');}}catch{alert('Invalid JSON');}}; r.readAsText(f); }
+function exportCSV() { const csv='Date,Type,Item,Qty,Person\n'+db.tx.map(t=>{const it=db.items.find(x=>x.id===t.itemId)||{name:'Unknown'};return `${t.date},${t.type},"${it.name}",${t.qty},"${t.person}"`;}).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download=`Stores_History_${todayStr()}.csv`; a.click(); }
+function clearAllData() { if(!confirm('Reset?'))return; db=defaultData(); saveDB(); renderAll(); }
+function renderAll() { renderDashboard(); renderStockList(); populateItemSelect('in-dept','in-item'); populateItemSelect('out-dept','out-item'); renderHistory(); updateWAPreview(); }
+document.getElementById('in-date').value=todayStr(); document.getElementById('out-date').value=todayStr(); document.getElementById('wa-date').value=todayStr(); renderAll();
+</script>
+</body>
+</html>
