@@ -77,6 +77,69 @@
   .row2 > div { min-width: 0; }
   .btn-install { min-height: 36px; }
   @media(max-width:360px) { header h1 { font-size: 13px; } .container { padding: 10px; } .card { padding: 10px; } .header-right { flex-wrap: wrap; justify-content: flex-end; } }
+
+  html { -webkit-text-size-adjust: 100%; }
+  body { font-size: 17px; padding-bottom: calc(105px + env(safe-area-inset-bottom)); }
+  .container { width: 100%; max-width: 1100px; padding: 14px; }
+  header h1 { font-size: 20px; line-height:1.25; }
+  header .sub, .badge { font-size: 13px; }
+  .card { padding: 16px; border-radius: 16px; margin-bottom: 16px; }
+  .card h2 { font-size: 21px; margin-bottom: 12px; }
+  .kpi-grid { gap: 12px; margin-bottom: 16px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .kpi { min-height: 112px; padding: 16px; border-radius: 16px; }
+  .kpi .label { font-size: 15px; line-height: 1.3; }
+  .kpi .val { font-size: 36px; line-height: 1.15; margin-top: 9px; overflow-wrap:anywhere; }
+  label { font-size: 15px; margin: 12px 0 6px; }
+  input, select, textarea { width:100%; min-width:0; min-height:48px; padding:12px; font-size:17px; color:var(--text); background:var(--bg); border:1px solid var(--border); border-radius:9px; }
+  textarea { resize:vertical; min-height:78px; }
+  button { min-height:46px; font-size:16px; }
+  .btn-sm, .btn-danger { min-height:42px; font-size:14px; padding:8px 13px; }
+  .pill { font-size:15px; padding:11px 14px; }
+  .dept-pills { flex-wrap:wrap; overflow:visible; gap:7px; }
+  .item-row,.hist-item { padding:15px; margin-bottom:12px; border-radius:14px; }
+  .item-row > div:first-child { min-width:0; overflow-wrap:anywhere; }
+  .item-row .title { font-size:19px; }
+  .item-row .meta,.hist-item .meta,.footer-note { font-size:14px; line-height:1.4; }
+  .bal-box .num { font-size:27px; overflow-wrap:anywhere; }
+  .status-tag { font-size:12px; }
+  .item-actions { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:10px; }
+  .edit-note { font-size:14px; color:var(--muted); margin-top:8px; line-height:1.5; }
+  .table-wrap { overflow-x:auto; }
+  table { font-size:15px; }
+  th,td { padding:11px 5px; }
+  nav { padding-top:8px; }
+  nav button { font-size:23px; min-height:62px; gap:4px; }
+  nav button span { font-size:13px; }
+  .preview-box,.toast { font-size:15px; }
+  #stock-editor { scroll-margin-top:105px; }
+  @media (max-width:480px) {
+    .container { padding:12px; }
+    header { padding-left:12px; padding-right:12px; }
+    header h1 { font-size:17px; }
+    header .sub,.badge { font-size:11px; }
+    .card { padding:14px; }
+    #tab-stock .row2 { grid-template-columns:1fr; gap:0; }
+    .kpi { padding:13px; }
+    .kpi .val { font-size:32px; }
+    .kpi .label { font-size:14px; }
+    table { font-size:13px; }
+  }
+  @media (pointer:coarse) and (min-width:600px) {
+    .container { max-width:none; padding:2.4vw; }
+    header h1 { font-size:clamp(22px,3.1vw,32px); }
+    header .sub,.badge { font-size:clamp(16px,2.1vw,22px); }
+    .card { padding:2.7vw; }
+    .card h2,.item-row .title { font-size:clamp(23px,3.1vw,32px); }
+    .kpi { min-height:17vw; padding:2.4vw; }
+    .kpi .label,label,.item-row .meta,.hist-item .meta,.edit-note,table,.footer-note { font-size:clamp(18px,2.4vw,25px); }
+    .kpi .val { font-size:clamp(38px,6vw,62px); }
+    input,select,textarea,button,.pill { font-size:clamp(19px,2.6vw,28px); min-height:7vw; }
+    .btn-sm,.btn-danger { font-size:clamp(17px,2.3vw,24px); min-height:6vw; }
+    .bal-box .num { font-size:clamp(32px,4.6vw,48px); }
+    nav button { font-size:clamp(27px,4vw,42px); min-height:9vw; }
+    nav button span { font-size:clamp(16px,2vw,21px); }
+    body { padding-bottom:calc(12vw + env(safe-area-inset-bottom)); }
+  }
 </style>
 </head>
 <body>
@@ -90,13 +153,14 @@
 <div id="toast" class="toast">Saved!</div>
 <div class="container">
   <div id="tab-dash" class="section active">
+    <h2 style="font-size:1.4em;margin:4px 0 14px;">Dashboard</h2>
     <div class="kpi-grid">
       <div class="kpi"><div class="label">Total Unique Items</div><div class="val" id="kpi-items">0</div></div>
       <div class="kpi warn"><div class="label">Low Stock Items</div><div class="val" id="kpi-low">0</div></div>
       <div class="kpi ok"><div class="label">Total Qty In</div><div class="val" id="kpi-in">0</div></div>
       <div class="kpi"><div class="label">Total Qty Out</div><div class="val" id="kpi-out">0</div></div>
     </div>
-    <div class="card"><h2>Department Summary</h2><table><thead><tr><th>Department</th><th>Items</th><th>In</th><th>Out</th><th>Bal</th></tr></thead><tbody id="dept-summary-body"></tbody></table></div>
+    <div class="card"><h2>Department Summary</h2><div class="table-wrap"><table><thead><tr><th>Department</th><th>Items</th><th>In</th><th>Out</th><th>Bal</th></tr></thead><tbody id="dept-summary-body"></tbody></table></div></div>
     <div class="card"><h2>Low Stock Alerts</h2><div id="low-stock-list"></div></div>
     <div class="card">
       <h2>Backup &amp; Restore Data</h2>
@@ -113,19 +177,37 @@
   </div>
   <div id="tab-stock" class="section">
     <div class="card">
-      <h2>Add Item</h2>
+      <h2>Add New Item</h2>
       <div class="row2">
         <div><label>Item Name *</label><input type="text" id="itm-name"></div>
         <div><label>Department *</label><select id="itm-dept"><option>Housekeeping</option><option>Maintenance</option><option>Garden</option><option>Security Unit</option></select></div>
       </div>
       <div class="row2">
         <div><label>Unit</label><input type="text" id="itm-unit" value="Pcs"></div>
-        <div><label>Opening Stock</label><input type="number" id="itm-open" value="0" min="0"></div>
+        <div><label>Opening Stock</label><input type="number" id="itm-open" value="0" min="0" step="any"></div>
       </div>
       <div class="row2">
-        <div><label>Reorder Level</label><input type="number" id="itm-reorder" value="5" min="0"></div>
-        <div style="display:flex;align-items:flex-end;"><button class="btn-primary" style="margin-top:0;" onclick="addItem()">+ Save Item</button></div>
+        <div><label>Reorder Level</label><input type="number" id="itm-reorder" value="5" min="0" step="any"></div>
+        </div>
+      <label for="itm-details">Item Details / Description</label><textarea id="itm-details" placeholder="Brand, size, specifications or notes"></textarea>
+      <button class="btn-primary" onclick="addItem()">+ Save Item</button>
+    </div>
+    <div class="card" id="stock-editor" hidden>
+      <h2>Edit Existing Item</h2>
+      <div class="row2">
+        <div><label for="edit-name">Item Name *</label><input id="edit-name" type="text"></div>
+        <div><label for="edit-dept">Department *</label><select id="edit-dept"><option>Housekeeping</option><option>Maintenance</option><option>Garden</option><option>Security Unit</option></select></div>
       </div>
+      <div class="row2">
+        <div><label for="edit-unit">Unit</label><input id="edit-unit" type="text"></div>
+        <div><label for="edit-qty">Current Stock Quantity *</label><input id="edit-qty" type="number" min="0" step="any" inputmode="decimal"></div>
+      </div>
+      <div><label for="edit-reorder">Reorder Level</label><input id="edit-reorder" type="number" min="0" step="any"></div>
+      <label for="edit-details">Item Details / Description</label><textarea id="edit-details"></textarea>
+      <label for="edit-reason">Stock Adjustment Reason (optional)</label><input id="edit-reason" type="text" placeholder="Physical stock count">
+      <p class="edit-note">Changing the current quantity records an IN or OUT stock adjustment. Previous transactions are kept.</p>
+      <button class="btn-primary" onclick="saveItemEdit()">Save Changes</button>
+      <button class="btn-sec" style="width:100%;margin-top:8px" onclick="cancelItemEdit()">Cancel</button>
     </div>
     <div class="dept-pills" id="stock-dept-pills">
       <div class="pill active" onclick="filterStock('ALL', this)">All</div>
@@ -134,6 +216,7 @@
       <div class="pill" onclick="filterStock('Garden', this)">Garden</div>
       <div class="pill" onclick="filterStock('Security Unit', this)">Security Unit</div>
     </div>
+    <label for="stock-search">Search Existing Items</label><input type="search" id="stock-search" placeholder="Search by name, department or details" oninput="renderStockList()" style="margin-bottom:12px;">
     <div id="stock-list"></div>
   </div>
   <div id="tab-in" class="section">
@@ -250,7 +333,7 @@ const showToast = m => { const e = document.getElementById('toast'); e.textConte
 function getItemStats(item) {
   let totalIn = 0, totalOut = 0;
   for (const t of db.tx) if (t.itemId === item.id) (t.type === 'IN' ? totalIn += +t.qty : totalOut += +t.qty);
-  const balance = (+item.opening || 0) + totalIn - totalOut;
+  const balance = Math.round(((+item.opening || 0) + totalIn - totalOut)*1000000)/1000000;
   return { totalIn, totalOut, balance, isLow: balance <= (+item.reorder || 0) };
 }
 function showTab(name, btn) {
@@ -258,20 +341,57 @@ function showTab(name, btn) {
   document.getElementById('tab-' + name).classList.add('active');
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  renderAll();
+  window.scrollTo(0,0); renderAll();
 }
+const el = id => document.getElementById(id);
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const readNumber = id => { const s=el(id).value.trim(); return s===''?NaN:Number(s); };
+const roundQty = n => Math.round(n*1000000)/1000000;
+let editingItemId = null;
 function addItem() {
-  const name = document.getElementById('itm-name').value.trim();
-  if (!name) return alert('Enter Item Name');
-  const dept = document.getElementById('itm-dept').value;
-  db.items.push({ id: dept.slice(0,2).toUpperCase() + '-' + Math.floor(100+Math.random()*900), name, dept, unit: document.getElementById('itm-unit').value.trim()||'Pcs', opening: +document.getElementById('itm-open').value||0, reorder: +document.getElementById('itm-reorder').value||0 });
-  saveDB(); document.getElementById('itm-name').value = ''; showToast('Item Added!'); renderAll();
+  const name=el('itm-name').value.trim(), dept=el('itm-dept').value;
+  const opening=readNumber('itm-open'), reorder=readNumber('itm-reorder');
+  if(!name || !DEPTS.includes(dept)) return alert('Enter item name and department.');
+  if(!Number.isFinite(opening)||opening<0||!Number.isFinite(reorder)||reorder<0) return alert('Enter valid non-negative quantities.');
+  let id; do {id=dept.slice(0,2).toUpperCase()+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);} while(db.items.some(i=>i.id===id));
+  db.items.push({id,name,dept,unit:el('itm-unit').value.trim()||'Pcs',opening,reorder,details:el('itm-details').value.trim()});
+  saveDB(); el('itm-name').value=''; el('itm-details').value=''; el('itm-open').value='0'; showToast('Item Added!'); renderAll();
 }
-function deleteItem(id) { if (!confirm('Delete item?')) return; db.items = db.items.filter(x => x.id !== id); saveDB(); renderAll(); }
+function editItem(id) {
+  const item=db.items.find(i=>i.id===id); if(!item)return;
+  editingItemId=id;
+  el('edit-name').value=item.name;
+  el('edit-dept').value=item.dept;
+  el('edit-unit').value=item.unit||'Pcs';
+  el('edit-qty').value=roundQty(getItemStats(item).balance);
+  el('edit-reorder').value=item.reorder??0;
+  el('edit-details').value=item.details||'';
+  el('edit-reason').value='';
+  el('stock-editor').hidden=false;
+  el('stock-editor').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function cancelItemEdit() { editingItemId=null; el('stock-editor').hidden=true; }
+function saveItemEdit() {
+  const item=db.items.find(i=>i.id===editingItemId); if(!item){cancelItemEdit();return;}
+  const name=el('edit-name').value.trim(),dept=el('edit-dept').value,unit=el('edit-unit').value.trim()||'Pcs';
+  const target=readNumber('edit-qty'),reorder=readNumber('edit-reorder');
+  if(!name||!DEPTS.includes(dept))return alert('Enter item name and department.');
+  if(!Number.isFinite(target)||target<0||!Number.isFinite(reorder)||reorder<0)return alert('Enter valid non-negative quantities.');
+  const previous=roundQty(getItemStats(item).balance), delta=roundQty(target-previous);
+  if(delta!==0 && !confirm('Adjust current stock from '+previous+' to '+target+' '+unit+'? This will add a stock adjustment to History.'))return;
+  Object.assign(item,{name,dept,unit,reorder,details:el('edit-details').value.trim()});
+  if(delta!==0){
+    let txId=Date.now();while(db.tx.some(t=>t.id===txId))txId++;
+    db.tx.unshift({id:txId,type:delta>0?'IN':'OUT',date:todayStr(),itemId:item.id,qty:Math.abs(delta),person:'Stock adjustment',note:'Physical stock: '+previous+' → '+target+(el('edit-reason').value.trim()?' | '+el('edit-reason').value.trim():''),adjustment:true});
+  }
+  saveDB(); cancelItemEdit(); if(currentStockFilter!=='ALL'&&currentStockFilter!==dept){currentStockFilter='ALL';document.querySelectorAll('#stock-dept-pills .pill').forEach((p,n)=>p.classList.toggle('active',n===0));}
+  renderAll(); showToast('Item Updated!');
+}
+function deleteItem(id) { if (!confirm('Delete item?')) return; if(editingItemId===id)cancelItemEdit(); db.items = db.items.filter(x => x.id !== id); saveDB(); renderAll(); }
 function populateItemSelect(dId, iId) {
   const dept = document.getElementById(dId).value, sel = document.getElementById(iId), prev = sel.value;
   const list = dept === 'ALL' ? db.items : db.items.filter(i => i.dept === dept);
-  sel.innerHTML = list.map(i => `<option value="${i.id}">${i.name} [${i.dept}] — Bal: ${getItemStats(i).balance}</option>`).join('') || '<option value="">No items</option>';
+  sel.innerHTML = list.map(i => `<option value="${esc(i.id)}">${esc(i.name)} [${esc(i.dept)}] — Bal: ${getItemStats(i).balance}</option>`).join('') || '<option value="">No items</option>';
   if (list.some(i => i.id === prev)) sel.value = prev;
 }
 function addTransaction(type) {
@@ -293,19 +413,20 @@ function renderDashboard() {
   document.getElementById('kpi-in').textContent = inSum;
   document.getElementById('kpi-out').textContent = outSum;
   document.getElementById('dept-summary-body').innerHTML = DEPTS.map(d => `<tr><td><b>${d}</b></td><td>${m[d].items}</td><td>${m[d].inQ}</td><td>${m[d].outQ}</td><td><b>${m[d].bal}</b></td></tr>`).join('');
-  document.getElementById('low-stock-list').innerHTML = low.length ? low.map(({i,s}) => `<div class="item-row"><div><div class="title">${i.name}</div><div class="meta">${i.dept}</div></div><div class="bal-box"><div class="num" style="color:var(--danger)">${s.balance}</div></div></div>`).join('') : '<div class="meta">All stocked!</div>';
+  document.getElementById('low-stock-list').innerHTML = low.length ? low.map(({i,s}) => `<div class="item-row"><div><div class="title">${esc(i.name)}</div><div class="meta">${esc(i.dept)}</div></div><div class="bal-box"><div class="num" style="color:var(--danger)">${s.balance}</div></div></div>`).join('') : '<div class="meta">All stocked!</div>';
 }
 function renderStockList() {
-  const list = currentStockFilter === 'ALL' ? db.items : db.items.filter(i => i.dept === currentStockFilter);
-  document.getElementById('stock-list').innerHTML = list.map(i => {
-    const s = getItemStats(i);
-    return `<div class="item-row"><div><div class="title">${i.name}</div><div class="meta">${i.dept} • In:${s.totalIn} Out:${s.totalOut}</div><span class="status-tag ${s.isLow?'status-low':'status-ok'}">${s.isLow?'LOW':'OK'}</span> <button class="btn-danger btn-sm" onclick="deleteItem('${i.id}')">Del</button></div><div class="bal-box"><div class="num">${s.balance}</div><div class="meta">${i.unit}</div></div></div>`;
-  }).join('');
+  const q=el('stock-search').value.trim().toLowerCase();
+  const list=db.items.filter(i=>(currentStockFilter==='ALL'||i.dept===currentStockFilter)&&(!q||[i.name,i.dept,i.unit,i.details].some(v=>String(v||'').toLowerCase().includes(q))));
+  el('stock-list').innerHTML=list.map(i=>{
+    const s=getItemStats(i);
+    return `<div class="item-row"><div><div class="title">${esc(i.name)}</div><div class="meta">${esc(i.dept)} • In:${s.totalIn} Out:${s.totalOut}</div>${i.details?'<div class="meta">'+esc(i.details)+'</div>':''}<div class="meta">Reorder: ${esc(i.reorder??0)}</div><div class="item-actions"><span class="status-tag ${s.isLow?'status-low':'status-ok'}">${s.isLow?'LOW':'OK'}</span><button class="btn-sec btn-sm" data-id="${esc(i.id)}" onclick="editItem(this.dataset.id)">Edit</button><button class="btn-danger btn-sm" data-id="${esc(i.id)}" onclick="deleteItem(this.dataset.id)">Del</button></div></div><div class="bal-box"><div class="meta">Available</div><div class="num">${s.balance}</div><div class="meta">${esc(i.unit)}</div></div></div>`;
+  }).join('')||'<div class="card">No matching items.</div>';
 }
 function renderHistory() {
   document.getElementById('hist-list').innerHTML = db.tx.slice(0,30).map(t => {
     const it = db.items.find(x => x.id === t.itemId) || {name:'Unknown',dept:'-',unit:''};
-    return `<div class="hist-item"><div class="hist-top"><b>${t.type} • ${t.date}</b><b>${t.qty} ${it.unit}</b></div><div class="meta">${it.name} (${it.dept}) • ${t.person}</div><div class="hist-actions"><button class="btn-sec btn-sm" onclick="shareSingleTx(${t.id})">WA</button><button class="btn-danger btn-sm" onclick="deleteTx(${t.id})">Del</button></div></div>`;
+    return `<div class="hist-item"><div class="hist-top"><b>${t.adjustment?"ADJUSTMENT "+t.type:t.type} • ${esc(t.date)}</b><b>${esc(t.qty)} ${esc(it.unit)}</b></div><div class="meta">${esc(it.name)} (${esc(it.dept)}) • ${esc(t.person)}</div>${t.note?'<div class="meta">'+esc(t.note)+'</div>':''}<div class="hist-actions"><button class="btn-sec btn-sm" onclick="shareSingleTx(${t.id})">WA</button><button class="btn-danger btn-sm" onclick="deleteTx(${t.id})">Del</button></div></div>`;
   }).join('');
 }
 function toggleWACustomDate() { document.getElementById('wa-date-wrap').style.display = document.getElementById('wa-period').value === 'DATE' ? 'block' : 'none'; }
@@ -328,9 +449,9 @@ ${t.type} | ${t.date}
 ${it.name} (${t.qty} ${it.unit})
 Person: ${t.person}`+FOOTER), '_blank'); }
 function exportBackup() { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'})); a.download=`Stores_Backup_${todayStr()}.json`; a.click(); }
-function importBackup(e) { const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=ev=>{ try{const p=JSON.parse(ev.target.result); if(Array.isArray(p.items)&&Array.isArray(p.tx)){db=p;saveDB();renderAll();showToast('Restored!');}}catch{alert('Invalid JSON');}}; r.readAsText(f); }
+function importBackup(e) { const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=ev=>{ try{const p=JSON.parse(ev.target.result); if(Array.isArray(p.items)&&Array.isArray(p.tx)){db=p;cancelItemEdit();saveDB();renderAll();showToast('Restored!');}}catch{alert('Invalid JSON');}}; r.readAsText(f); }
 function exportCSV() { const csv='Date,Type,Item,Qty,Person\n'+db.tx.map(t=>{const it=db.items.find(x=>x.id===t.itemId)||{name:'Unknown'};return `${t.date},${t.type},"${it.name}",${t.qty},"${t.person}"`;}).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download=`Stores_History_${todayStr()}.csv`; a.click(); }
-function clearAllData() { if(!confirm('Reset?'))return; db=defaultData(); saveDB(); renderAll(); }
+function clearAllData() { if(!confirm('Reset?'))return; db=defaultData(); cancelItemEdit(); saveDB(); renderAll(); }
 function renderAll() { renderDashboard(); renderStockList(); populateItemSelect('in-dept','in-item'); populateItemSelect('out-dept','out-item'); renderHistory(); updateWAPreview(); }
 document.getElementById('in-date').value=todayStr(); document.getElementById('out-date').value=todayStr(); document.getElementById('wa-date').value=todayStr(); renderAll();
 </script>
