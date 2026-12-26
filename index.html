@@ -140,6 +140,18 @@
     nav button span { font-size:clamp(16px,2vw,21px); }
     body { padding-bottom:calc(12vw + env(safe-area-inset-bottom)); }
   }
+
+:root{--bg:#0b1625;--card:#14263b;--card2:#25435c;--text:#f4f8ff;--muted:#b1c4d7;--accent:#51dfbc;--border:#31485e;--danger:#fb9b8d}
+body{color-scheme:dark;background:radial-gradient(ellipse at top,#183449 0,var(--bg) 42%);padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+header,nav{background:#0c1c2d}header .sub{color:#8be5d1}
+.card{box-shadow:0 4px 16px #0002}.hero{background:linear-gradient(135deg,#164b50,#17324e);border:1px solid #3c736e;border-radius:20px;padding:20px;margin-bottom:16px}.hero h2{font-size:clamp(25px,5.4vw,36px);margin:5px 0}.hero p{color:#c3e7df;font-size:.9em;line-height:1.5}.eyebrow{letter-spacing:1.5px;font-size:12px;font-weight:800;color:#98f4d9}
+.kpi{background:#192d43;border-left:4px solid #82b6ff}.kpi.ok{border-left-color:#51dfbc}.kpi.warn{border-left-color:#f4be72}.kpi.warn .val{color:#ffd18d}.kpi .label{color:#d3e0ed}
+.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}.quick-grid button{background:#25435c;color:#fff;min-height:58px;text-align:left}.quick-grid button:first-child{background:#51dfbc;color:#07382f}.quick-grid button:nth-child(2){background:#f6c783;color:#3e2910}
+.dept-card{display:block;width:100%;background:#0e2033;color:var(--text);border:1px solid var(--border);padding:14px;margin-top:10px;text-align:left;border-radius:13px;overflow-wrap:anywhere}.dept-stats{display:flex;gap:8px;flex-wrap:wrap;font-size:.8em;color:var(--muted);margin-top:8px}.dept-stats span{background:#203b52;padding:5px 8px;border-radius:6px}
+.tx-hint{color:var(--muted);font-size:.85em;line-height:1.5;margin-bottom:8px}.entry-actions{display:grid;gap:9px;margin-top:14px}.entry-actions button{margin:0;min-height:55px}.queue-line{display:flex;gap:10px;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding:13px 0;overflow-wrap:anywhere}.queue-line small{display:block;color:var(--muted);margin-top:4px}.queue-line>div{min-width:0;flex:1}.item-results{max-height:260px;overflow:auto;margin-top:7px;border:1px solid var(--border);border-radius:9px;background:#0e2033}.item-results button{display:block;width:100%;background:transparent;color:var(--text);text-align:left;border-bottom:1px solid var(--border);border-radius:0;overflow-wrap:anywhere}.item-results .meta{color:var(--muted);font-size:.8em;margin-top:4px}.selected-item{color:#9bf1d6;font-size:.85em;margin-top:6px}[hidden]{display:none!important}
+nav{gap:3px;padding:9px 5px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -5px 24px #0003}nav button{font-size:29px;min-height:76px;border-radius:12px;line-height:1.1}nav button span{font-size:13px}nav button.active{background:#204a51;color:#a0f7dd}.btn-primary{background:#51dfbc;color:#07382f}
+@media(max-width:480px){nav button{font-size:27px;min-height:73px}nav button span{font-size:11px}#tab-in .row2,#tab-out .row2{grid-template-columns:1fr;gap:0}}
+@media(pointer:coarse) and (min-width:600px){nav button{font-size:clamp(32px,4.8vw,50px);min-height:11vw}nav button span{font-size:clamp(17px,2.4vw,24px)}body{padding-bottom:calc(15vw + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
@@ -153,14 +165,14 @@
 <div id="toast" class="toast">Saved!</div>
 <div class="container">
   <div id="tab-dash" class="section active">
-    <h2 style="font-size:1.4em;margin:4px 0 14px;">Dashboard</h2>
+    <div class="hero"><div class="eyebrow">STORES MANAGEMENT</div><h2>Dashboard</h2><p id="dash-date"></p><p id="dash-dept-count"></p></div><div class="quick-grid"><button onclick="goTab('in')">↓ Stock In</button><button onclick="goTab('out')">↑ Stock Out</button><button onclick="goTab('stock')">▣ Manage Stock</button><button onclick="goTab('hist')">◷ History</button></div>
     <div class="kpi-grid">
       <div class="kpi"><div class="label">Total Unique Items</div><div class="val" id="kpi-items">0</div></div>
       <div class="kpi warn"><div class="label">Low Stock Items</div><div class="val" id="kpi-low">0</div></div>
       <div class="kpi ok"><div class="label">Total Qty In</div><div class="val" id="kpi-in">0</div></div>
       <div class="kpi"><div class="label">Total Qty Out</div><div class="val" id="kpi-out">0</div></div>
     </div>
-    <div class="card"><h2>Department Summary</h2><div class="table-wrap"><table><thead><tr><th>Department</th><th>Items</th><th>In</th><th>Out</th><th>Bal</th></tr></thead><tbody id="dept-summary-body"></tbody></table></div></div>
+    <div class="card"><h2>Departments</h2><p class="tx-hint">Tap a department to view its items.</p><div id="dept-summary-body"></div></div>
     <div class="card"><h2>Low Stock Alerts</h2><div id="low-stock-list"></div></div>
     <div class="card">
       <h2>Backup &amp; Restore Data</h2>
@@ -170,12 +182,11 @@
       </div>
       <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
       <div class="row2" style="margin-top:8px;">
-        <button class="btn-sec" onclick="exportCSV()">Export CSV</button>
-        <button class="btn-danger" onclick="clearAllData()">Reset Data</button>
+        <button class="btn-sec" style="grid-column:1/-1" onclick="exportCSV()">Export CSV</button>
       </div>
     </div>
   </div>
-  <div id="tab-stock" class="section">
+  <div id="tab-stock" class="section"><div class="card"><h2>Manage Departments</h2><label for="dept-name">New Department Name</label><input id="dept-name" placeholder="e.g. Kitchen" maxlength="80"><button class="btn-primary" onclick="addDepartment()">+ Add Department</button><div id="dept-names" class="dept-pills" style="margin-top:12px"></div></div>
     <div class="card">
       <h2>Add New Item</h2>
       <div class="row2">
@@ -209,44 +220,12 @@
       <button class="btn-primary" onclick="saveItemEdit()">Save Changes</button>
       <button class="btn-sec" style="width:100%;margin-top:8px" onclick="cancelItemEdit()">Cancel</button>
     </div>
-    <div class="dept-pills" id="stock-dept-pills">
-      <div class="pill active" onclick="filterStock('ALL', this)">All</div>
-      <div class="pill" onclick="filterStock('Housekeeping', this)">Housekeeping</div>
-      <div class="pill" onclick="filterStock('Maintenance', this)">Maintenance</div>
-      <div class="pill" onclick="filterStock('Garden', this)">Garden</div>
-      <div class="pill" onclick="filterStock('Security Unit', this)">Security Unit</div>
-    </div>
+    <div class="dept-pills" id="stock-dept-pills"></div>
     <label for="stock-search">Search Existing Items</label><input type="search" id="stock-search" placeholder="Search by name, department or details" oninput="renderStockList()" style="margin-bottom:12px;">
     <div id="stock-list"></div>
   </div>
-  <div id="tab-in" class="section">
-    <div class="card">
-      <h2>Record Stock In</h2>
-      <label>Date *</label><input type="date" id="in-date">
-      <label>Department Filter</label><select id="in-dept" onchange="populateItemSelect('in-dept','in-item')"><option value="ALL">All</option><option>Housekeeping</option><option>Maintenance</option><option>Garden</option><option>Security Unit</option></select>
-      <label>Item *</label><select id="in-item"></select>
-      <div class="row2">
-        <div><label>Qty Received *</label><input type="number" id="in-qty" min="1"></div>
-        <div><label>Received By / Supplier</label><input type="text" id="in-person"></div>
-      </div>
-      <label>Remarks</label><input type="text" id="in-note">
-      <button class="btn-primary" onclick="addTransaction('IN')">+ Save Stock In</button>
-    </div>
-  </div>
-  <div id="tab-out" class="section">
-    <div class="card">
-      <h2>Record Stock Out</h2>
-      <label>Date *</label><input type="date" id="out-date">
-      <label>Department Filter</label><select id="out-dept" onchange="populateItemSelect('out-dept','out-item')"><option value="ALL">All</option><option>Housekeeping</option><option>Maintenance</option><option>Garden</option><option>Security Unit</option></select>
-      <label>Item *</label><select id="out-item"></select>
-      <div class="row2">
-        <div><label>Qty Issued *</label><input type="number" id="out-qty" min="1"></div>
-        <div><label>Issued To *</label><input type="text" id="out-person"></div>
-      </div>
-      <label>Remarks</label><input type="text" id="out-note">
-      <button class="btn-primary" onclick="addTransaction('OUT')">+ Save Stock Out</button>
-    </div>
-  </div>
+<div id="tab-in" class="section"><div class="card"><h2>Record Stock In</h2><p class="tx-hint">Save one item, or add items to a list and save them together.</p><label>Date *</label><input type="date" id="in-date"><label>Department Filter</label><select id="in-dept" onchange="populateItemSelect('in-dept','in-item',true)"></select><label>Search / Select Item *</label><input type="search" id="in-search" placeholder="Tap and search item name" autocomplete="off" onfocus="showItemResults('in')" oninput="searchTxItems('in')"><input type="hidden" id="in-item"><div id="in-results" class="item-results" hidden></div><div id="in-selected" class="selected-item"></div><div class="row2"><div><label>Qty Received *</label><input type="number" id="in-qty" min="0" step="any" inputmode="decimal"></div><div><label>Received By / Supplier</label><input type="text" id="in-person"></div></div><label>Remarks</label><input type="text" id="in-note"><div class="entry-actions"><button class="btn-sec" onclick="queueTransaction('IN')">+ Add Item to List / Next Item</button><button class="btn-primary" onclick="addTransaction('IN')">Save Stock In</button></div></div><div class="card" id="in-queue-section" hidden><h2>Items to Save <span id="in-queue-count"></span></h2><div id="in-queue"></div><button class="btn-primary" onclick="addTransaction('IN')">Save All Items</button></div><div class="card" id="in-recent-section" hidden><h2>Recently Saved</h2><div id="in-recent"></div></div></div>
+<div id="tab-out" class="section"><div class="card"><h2>Record Stock Out</h2><p class="tx-hint">Save one item, or add items to a list and save them together.</p><label>Date *</label><input type="date" id="out-date"><label>Department Filter</label><select id="out-dept" onchange="populateItemSelect('out-dept','out-item',true)"></select><label>Search / Select Item *</label><input type="search" id="out-search" placeholder="Tap and search item name" autocomplete="off" onfocus="showItemResults('out')" oninput="searchTxItems('out')"><input type="hidden" id="out-item"><div id="out-results" class="item-results" hidden></div><div id="out-selected" class="selected-item"></div><div class="row2"><div><label>Qty Issued *</label><input type="number" id="out-qty" min="0" step="any" inputmode="decimal"></div><div><label>Issued To *</label><input type="text" id="out-person"></div></div><label>Remarks</label><input type="text" id="out-note"><div class="entry-actions"><button class="btn-sec" onclick="queueTransaction('OUT')">+ Add Item to List / Next Item</button><button class="btn-primary" onclick="addTransaction('OUT')">Save Stock Out</button></div></div><div class="card" id="out-queue-section" hidden><h2>Items to Save <span id="out-queue-count"></span></h2><div id="out-queue"></div><button class="btn-primary" onclick="addTransaction('OUT')">Save All Items</button></div><div class="card" id="out-recent-section" hidden><h2>Recently Saved</h2><div id="out-recent"></div></div></div>
   <div id="tab-hist" class="section">
     <div class="card">
       <h2>Share History on WhatsApp</h2>
@@ -266,15 +245,15 @@
   <div class="footer-note">© DTM Technology • yatagama417@gmail.com</div>
 </div>
 <nav>
-  <button class="active" onclick="showTab('dash',this)">📊<span>Dash</span></button>
+  <button class="active" onclick="showTab('dash',this)">📊<span>Dashboard</span></button>
   <button onclick="showTab('stock',this)">📦<span>Stock</span></button>
-  <button onclick="showTab('in',this)">⬇️<span>In</span></button>
-  <button onclick="showTab('out',this)">⬆️<span>Out</span></button>
+  <button onclick="showTab('in',this)">⬇️<span>Stock In</span></button>
+  <button onclick="showTab('out',this)">⬆️<span>Stock Out</span></button>
   <button onclick="showTab('hist',this)">📲<span>History</span></button>
 </nav>
 <script>
 const STORAGE_KEY = 'boutique_hotel_stores_v1';
-const DEPTS = ['Housekeeping', 'Maintenance', 'Garden', 'Security Unit'];
+const BASE_DEPTS = ['Housekeeping', 'Maintenance', 'Garden', 'Security Unit']; let DEPTS=[...BASE_DEPTS];
 const FOOTER = `
 
 -----------------------------
@@ -328,6 +307,9 @@ function loadDB() {
   catch { document.getElementById('saveModeBadge').textContent = 'Session Mode'; return memoryFallback || (memoryFallback = defaultData()); }
 }
 let db = loadDB();
+function syncDepartments(){DEPTS=[...new Set([...BASE_DEPTS,...(Array.isArray(db.departments)?db.departments:[]),...db.items.map(i=>i.dept)].filter(n=>typeof n==='string'&&n.trim()&&n!=='ALL'))];db.departments=[...DEPTS];}
+syncDepartments();
+const drafts={in:[],out:[]},recentIds={in:[],out:[]};
 const saveDB = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch { memoryFallback = db; statusBadge.textContent = 'Session Mode'; alert('Device storage is unavailable. Download a JSON backup before closing.'); } };
 const showToast = m => { const e = document.getElementById('toast'); e.textContent = m; e.style.display = 'block'; setTimeout(() => e.style.display = 'none', 1800); };
 function getItemStats(item) {
@@ -340,14 +322,22 @@ function showTab(name, btn) {
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.getElementById('tab-' + name).classList.add('active');
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+  if(btn)btn.classList.add('active');
   window.scrollTo(0,0); renderAll();
 }
+function goTab(name){showTab(name,document.querySelectorAll('nav button')[['dash','stock','in','out','hist'].indexOf(name)]);}
 const el = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const readNumber = id => { const s=el(id).value.trim(); return s===''?NaN:Number(s); };
 const roundQty = n => Math.round(n*1000000)/1000000;
 let editingItemId = null;
+function addDepartment(){const name=el('dept-name').value.trim().replace(/\s+/g,' ');if(!name)return alert('Enter department name.');if(name.length>80||name.toUpperCase()==='ALL'||DEPTS.some(d=>d.toLowerCase()===name.toLowerCase()))return alert('Department already exists or name is invalid.');db.departments.push(name);syncDepartments();saveDB();el('dept-name').value='';renderAll();el('itm-dept').value=name;showToast('Department added!');}
+function renderDepartmentControls(){for(const id of ['itm-dept','edit-dept','in-dept','out-dept','wa-dept']){const s=el(id),old=s.value,opts=['in-dept','out-dept','wa-dept'].includes(id)?['ALL',...DEPTS]:DEPTS;s.innerHTML=opts.map(d=>'<option value="'+esc(d)+'">'+esc(d==='ALL'?'All':d)+'</option>').join('');s.value=opts.includes(old)?old:opts[0];}
+if(!DEPTS.includes(currentStockFilter)&&currentStockFilter!=='ALL')currentStockFilter='ALL';
+el('stock-dept-pills').innerHTML=['ALL',...DEPTS].map(d=>'<button class="pill '+(d===currentStockFilter?'active':'')+'" data-dept="'+esc(d)+'" onclick="filterStock(this.dataset.dept)">'+esc(d==='ALL'?'All':d)+'</button>').join('');
+el('dept-names').innerHTML=DEPTS.map(d=>'<span class="pill">'+esc(d)+'</span>').join('');}
+function openDepartment(d){currentStockFilter=d;el('stock-search').value='';goTab('stock');el('stock-dept-pills').scrollIntoView({behavior:'smooth',block:'start'});}
+
 function addItem() {
   const name=el('itm-name').value.trim(), dept=el('itm-dept').value;
   const opening=readNumber('itm-open'), reorder=readNumber('itm-reorder');
@@ -355,7 +345,7 @@ function addItem() {
   if(!Number.isFinite(opening)||opening<0||!Number.isFinite(reorder)||reorder<0) return alert('Enter valid non-negative quantities.');
   let id; do {id=dept.slice(0,2).toUpperCase()+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);} while(db.items.some(i=>i.id===id));
   db.items.push({id,name,dept,unit:el('itm-unit').value.trim()||'Pcs',opening,reorder,details:el('itm-details').value.trim()});
-  saveDB(); el('itm-name').value=''; el('itm-details').value=''; el('itm-open').value='0'; showToast('Item Added!'); renderAll();
+  saveDB(); el('itm-name').value=''; el('itm-details').value=''; el('itm-open').value='0'; el('stock-search').value=''; currentStockFilter=dept; showToast('Item Added! Add another item.'); renderAll(); el('itm-name').focus();
 }
 function editItem(id) {
   const item=db.items.find(i=>i.id===id); if(!item)return;
@@ -388,33 +378,22 @@ function saveItemEdit() {
   renderAll(); showToast('Item Updated!');
 }
 function deleteItem(id) { if (!confirm('Delete item?')) return; if(editingItemId===id)cancelItemEdit(); db.items = db.items.filter(x => x.id !== id); saveDB(); renderAll(); }
-function populateItemSelect(dId, iId) {
-  const dept = document.getElementById(dId).value, sel = document.getElementById(iId), prev = sel.value;
-  const list = dept === 'ALL' ? db.items : db.items.filter(i => i.dept === dept);
-  sel.innerHTML = list.map(i => `<option value="${esc(i.id)}">${esc(i.name)} [${esc(i.dept)}] — Bal: ${getItemStats(i).balance}</option>`).join('') || '<option value="">No items</option>';
-  if (list.some(i => i.id === prev)) sel.value = prev;
-}
-function addTransaction(type) {
-  const p = type === 'IN' ? 'in' : 'out';
-  const itemId = document.getElementById(p+'-item').value, qty = +document.getElementById(p+'-qty').value||0, person = document.getElementById(p+'-person').value.trim();
-  if (!itemId || qty <= 0) return alert('Select item and quantity');
-  if (type === 'OUT' && !person) return alert('Enter Issued To');
-  db.tx.unshift({ id:Date.now(), type, date:document.getElementById(p+'-date').value||todayStr(), itemId, qty, person:person||'-', note:document.getElementById(p+'-note').value.trim() });
-  saveDB(); document.getElementById(p+'-qty').value=''; document.getElementById(p+'-person').value=''; document.getElementById(p+'-note').value='';
-  showToast('Saved!'); renderAll();
-}
+function showItemResults(p){const d=el(p+'-dept').value,q=el(p+'-search').value.trim().toLowerCase(),rs=el(p+'-results');const list=db.items.filter(i=>(d==='ALL'||i.dept===d)&&(!q||[i.name,i.details,i.unit].some(v=>String(v||'').toLowerCase().includes(q))));rs.innerHTML=list.map(i=>'<button type="button" data-id="'+esc(i.id)+'" data-prefix="'+p+'" onclick="chooseTxItem(this.dataset.prefix,this.dataset.id)">'+esc(i.name)+'<div class="meta">'+esc(i.dept)+' · Available: '+getItemStats(i).balance+' '+esc(i.unit)+'</div></button>').join('')||'<div style="padding:12px">No matching items. Add a new item in Stock.</div>';rs.hidden=false;}
+function searchTxItems(p){el(p+'-item').value='';el(p+'-selected').textContent='';showItemResults(p);}
+function chooseTxItem(p,id){const i=db.items.find(i=>i.id===id);if(!i)return;el(p+'-item').value=i.id;el(p+'-search').value=i.name;el(p+'-selected').textContent='Available: '+getItemStats(i).balance+' '+i.unit;el(p+'-results').hidden=true;el(p+'-qty').focus();}
+function clearTxEntry(p){for(const k of ['item','search','qty','note'])el(p+'-'+k).value='';el(p+'-selected').textContent='';el(p+'-results').hidden=true;}
+function populateItemSelect(dId,iId,changed=false){const p=dId.split('-')[0],id=el(iId).value,d=el(dId).value,i=db.items.find(i=>i.id===id&&(d==='ALL'||i.dept===d));if(changed){el(iId).value='';el(p+'-search').value='';el(p+'-selected').textContent='';el(p+'-results').hidden=true;}else if(i)el(p+'-selected').textContent='Available: '+getItemStats(i).balance+' '+i.unit;else if(id)clearTxEntry(p);}
+function readEntry(type,allowEmpty){const p=type==='IN'?'in':'out',id=el(p+'-item').value,raw=el(p+'-qty').value.trim(),search=el(p+'-search').value.trim(),note=el(p+'-note').value.trim();if(allowEmpty&&!id&&!raw&&!search&&!note)return null;const item=db.items.find(i=>i.id===id),qty=Number(raw),person=el(p+'-person').value.trim(),date=el(p+'-date').value;if(!item||!raw||!Number.isFinite(qty)||qty<=0){alert('Select an item and enter a valid quantity.');return false;}if(type==='OUT'&&!person){alert('Enter Issued To.');return false;}if(!date){alert('Select date.');return false;}return {type,date,itemId:id,qty,person:person||'-',note};}
+function queueTransaction(type){const p=type==='IN'?'in':'out',row=readEntry(type,false);if(!row)return;drafts[p].push(row);clearTxEntry(p);renderTxLists(p);showToast('Added to list. Select next item.');el(p+'-search').focus();}
+function removeQueued(p,index){drafts[p].splice(index,1);renderTxLists(p);}
+function addTransaction(type){const p=type==='IN'?'in':'out',row=readEntry(type,drafts[p].length>0);if(row===false)return;const rows=[...drafts[p],...(row?[row]:[])];if(!rows.length)return;if(rows.some(r=>!db.items.some(i=>i.id===r.itemId))){alert('An item was removed. Remove that entry from the list first.');return;}const used=new Set(db.tx.map(t=>t.id));let next=Date.now();const added=rows.map(r=>{while(used.has(next))next++;const id=next++;used.add(id);return {id,...r};});db.tx.unshift(...added.slice().reverse());saveDB();recentIds[p]=[...added.map(t=>t.id).reverse(),...recentIds[p]].slice(0,20);drafts[p]=[];clearTxEntry(p);renderAll();showToast(rows.length+' item(s) saved. Add next item.');}
+function renderTxLists(p){const q=drafts[p];el(p+'-queue-section').hidden=!q.length;el(p+'-queue-count').textContent='('+q.length+')';const line=(r,action)=>{const i=db.items.find(i=>i.id===r.itemId);return '<div class="queue-line"><div><b>'+esc(i?i.name:'Removed item')+'</b><small>'+esc(i?i.dept:'')+' · '+esc(r.date)+' · '+esc(r.person)+'</small></div><b>'+esc(r.qty)+' '+esc(i?i.unit:'')+'</b>'+action+'</div>';};el(p+'-queue').innerHTML=q.map((r,n)=>line(r,'<button class="btn-danger btn-sm" data-prefix="'+p+'" data-index="'+n+'" onclick="removeQueued(this.dataset.prefix,Number(this.dataset.index))">Remove</button>')).join('');const rows=recentIds[p].map(id=>db.tx.find(t=>t.id===id)).filter(Boolean);el(p+'-recent-section').hidden=!rows.length;el(p+'-recent').innerHTML=rows.map(r=>line(r,'')).join('');}
 function deleteTx(id) { if (!confirm('Delete record?')) return; db.tx = db.tx.filter(t => t.id !== id); saveDB(); renderAll(); }
-function filterStock(d, el) { currentStockFilter = d; document.querySelectorAll('.pill').forEach(p => p.classList.remove('active')); el.classList.add('active'); renderStockList(); }
-function renderDashboard() {
-  let inSum=0, outSum=0, low=[]; const m = Object.fromEntries(DEPTS.map(d => [d,{items:0,inQ:0,outQ:0,bal:0}]));
-  db.items.forEach(i => { const s = getItemStats(i); inSum+=s.totalIn; outSum+=s.totalOut; if(s.isLow) low.push({i,s}); m[i.dept].items++; m[i.dept].inQ+=s.totalIn; m[i.dept].outQ+=s.totalOut; m[i.dept].bal+=s.balance; });
-  document.getElementById('kpi-items').textContent = db.items.length;
-  document.getElementById('kpi-low').textContent = low.length;
-  document.getElementById('kpi-in').textContent = inSum;
-  document.getElementById('kpi-out').textContent = outSum;
-  document.getElementById('dept-summary-body').innerHTML = DEPTS.map(d => `<tr><td><b>${d}</b></td><td>${m[d].items}</td><td>${m[d].inQ}</td><td>${m[d].outQ}</td><td><b>${m[d].bal}</b></td></tr>`).join('');
-  document.getElementById('low-stock-list').innerHTML = low.length ? low.map(({i,s}) => `<div class="item-row"><div><div class="title">${esc(i.name)}</div><div class="meta">${esc(i.dept)}</div></div><div class="bal-box"><div class="num" style="color:var(--danger)">${s.balance}</div></div></div>`).join('') : '<div class="meta">All stocked!</div>';
-}
+function filterStock(d){currentStockFilter=d;renderDepartmentControls();renderStockList();}
+function renderDashboard(){let inSum=0,outSum=0,low=[];const m=new Map(DEPTS.map(d=>[d,{items:0,inQ:0,outQ:0,low:0}]));for(const i of db.items){const s=getItemStats(i);inSum+=s.totalIn;outSum+=s.totalOut;if(s.isLow)low.push({i,s});if(!m.has(i.dept))m.set(i.dept,{items:0,inQ:0,outQ:0,low:0});const v=m.get(i.dept);v.items++;v.inQ+=s.totalIn;v.outQ+=s.totalOut;if(s.isLow)v.low++;}
+el('dash-date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});el('dash-dept-count').textContent=DEPTS.length+' departments · '+db.items.length+' stock items';el('kpi-items').textContent=db.items.length;el('kpi-low').textContent=low.length;el('kpi-in').textContent=roundQty(inSum);el('kpi-out').textContent=roundQty(outSum);
+el('dept-summary-body').innerHTML=DEPTS.map(d=>{const v=m.get(d);return '<button class="dept-card" data-dept="'+esc(d)+'" onclick="openDepartment(this.dataset.dept)"><b>'+esc(d)+' ›</b><div class="dept-stats"><span>'+v.items+' items</span><span>In '+roundQty(v.inQ)+'</span><span>Out '+roundQty(v.outQ)+'</span>'+(v.low?'<span style="color:#ffd18d">'+v.low+' low</span>':'')+'</div></button>';}).join('');
+el('low-stock-list').innerHTML=low.length?low.map(({i,s})=>'<div class="item-row"><div><div class="title">'+esc(i.name)+'</div><div class="meta">'+esc(i.dept)+'</div></div><div class="bal-box"><div class="num" style="color:var(--danger)">'+s.balance+'</div><div class="meta">'+esc(i.unit)+'</div></div></div>').join(''):'<div class="edit-note">All stocked!</div>';}
 function renderStockList() {
   const q=el('stock-search').value.trim().toLowerCase();
   const list=db.items.filter(i=>(currentStockFilter==='ALL'||i.dept===currentStockFilter)&&(!q||[i.name,i.dept,i.unit,i.details].some(v=>String(v||'').toLowerCase().includes(q))));
@@ -449,10 +428,9 @@ ${t.type} | ${t.date}
 ${it.name} (${t.qty} ${it.unit})
 Person: ${t.person}`+FOOTER), '_blank'); }
 function exportBackup() { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'})); a.download=`Stores_Backup_${todayStr()}.json`; a.click(); }
-function importBackup(e) { const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=ev=>{ try{const p=JSON.parse(ev.target.result); if(Array.isArray(p.items)&&Array.isArray(p.tx)){db=p;cancelItemEdit();saveDB();renderAll();showToast('Restored!');}}catch{alert('Invalid JSON');}}; r.readAsText(f); }
+function importBackup(e) { const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=ev=>{ try{const p=JSON.parse(ev.target.result); if(Array.isArray(p.items)&&Array.isArray(p.tx)){if(!confirm('Replace current data with this backup? Download your current backup first if needed.'))return;db=p;syncDepartments();drafts.in=[];drafts.out=[];recentIds.in=[];recentIds.out=[];clearTxEntry('in');clearTxEntry('out');cancelItemEdit();saveDB();renderAll();showToast('Restored!');}}catch{alert('Invalid JSON');}}; r.readAsText(f); }
 function exportCSV() { const csv='Date,Type,Item,Qty,Person\n'+db.tx.map(t=>{const it=db.items.find(x=>x.id===t.itemId)||{name:'Unknown'};return `${t.date},${t.type},"${it.name}",${t.qty},"${t.person}"`;}).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download=`Stores_History_${todayStr()}.csv`; a.click(); }
-function clearAllData() { if(!confirm('Reset?'))return; db=defaultData(); cancelItemEdit(); saveDB(); renderAll(); }
-function renderAll() { renderDashboard(); renderStockList(); populateItemSelect('in-dept','in-item'); populateItemSelect('out-dept','out-item'); renderHistory(); updateWAPreview(); }
+function renderAll(){renderDepartmentControls();renderDashboard();renderStockList();populateItemSelect('in-dept','in-item');populateItemSelect('out-dept','out-item');renderTxLists('in');renderTxLists('out');renderHistory();updateWAPreview();}
 document.getElementById('in-date').value=todayStr(); document.getElementById('out-date').value=todayStr(); document.getElementById('wa-date').value=todayStr(); renderAll();
 </script>
 </body>
